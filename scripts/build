@@ -1,0 +1,34 @@
+#!/bin/bash
+
+mkdir -p gen
+cd gen
+
+ln -s ../src/grampar.g4 .
+antlr4 grampar.g4
+
+cd ..
+
+mkdir -p bin
+cd bin
+
+GCC_FLAGS="\
+-Wno-deprecated -Wno-attributes \
+-fno-diagnostics-show-caret \
+-fdiagnostics-urls=never \
+-fdiagnostics-path-format=inline-events \
+-g3 \
+"
+
+gcc -c ../gen/*.cpp \
+	-I /usr/include/antlr4-runtime \
+	$GCC_FLAGS
+
+gcc -c ../src/*.cc \
+	-I /usr/include/antlr4-runtime \
+	$GCC_FLAGS
+
+g++ --static *.o \
+	-lantlr4-runtime \
+	-o ../grampar
+
+cd ..
