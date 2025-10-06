@@ -12,12 +12,22 @@ RULE_NAME: [a-z][-_a-z0-9]*;
 fragment Q: '\'';
 fragment NQ: ~['];
 fragment BS: '\\';
+fragment NL: '\n';
+fragment OBC: '/*';
+fragment CBC: '*/';
 
 LITERAL: 'L'?  Q (BS  Q |  NQ)*  Q;
 
 WILDCARD: '.';
 
 IGNORE: . -> skip;
+
+COMMENT:
+(
+		('//' .*? NL)
+	|	(OBC .*  CBC)
+)
+-> skip;
 
 start: ruledef*;
 

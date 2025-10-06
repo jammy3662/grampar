@@ -57,11 +57,11 @@ enum_scope:
 
 	'{'  <instances> '}'
 |	<':'> <instances> '...'
-;
+...
 
 braced_scope: '{' block '}' ...
 
-generics: '[' <[label]> ']';
+generics: '[' <[label]> ']'...
 
 iterator:
 
@@ -81,7 +81,7 @@ iterator_define:
 
 loop_iterator: line expression ';' line ...
 
-label: NAME {'.' NAME};
+label: NAME {'.' NAME}...
 
 variable: type instance ...
 
@@ -101,7 +101,7 @@ type:
 
 	{type_qualifier} data {pointer}
 |	{type_qualifier} data tuple {pointer}
-;
+...
 
 data:
 
@@ -110,7 +110,7 @@ data:
 |	tuple
 |	'typeof' label
 |	label
-;
+...
 
 expression:
 
@@ -120,32 +120,32 @@ expression:
 |	expression postfix
 |	expression expression
 |	expression ',' expression
-;
+...
 
 atomic:
 
 	'(' <expression> ')'
 |	'[' <expression> ']'
 |	value
-;
+...
 
 value:
 
 	label
 |	literal
 |	meta label
-;
+...
 
-literal: INT_CONST | FLOAT_CONST | CHAR_CONST | STR_CONST;
+literal: INT_CONST | FLOAT_CONST | CHAR_CONST | STR_CONST ...
 
-range_expression: expression '..' expression;
+range_expression: expression '..' expression ...
 
 pointer:
 
 	'~' <'const'> // cat-style pointer
 |	'*' <'const'> // c-style pointer
 |	'!' <'const'> // c++ reference-style pointer (const keyword is extraneous, it will always be const)
-;
+...
 
 builtin:
 
@@ -157,13 +157,13 @@ builtin:
 |	'int'
 |	'float'
 |	['long'] 'double'
-;
+...
 
-qualifier: 'local' | 'static' | 'extern' | 'inline';
+qualifier: 'local' | 'static' | 'extern' | 'inline' ...
 
-type_qualifier: 'const' | 'signed' | 'unsigned' | 'complex' | 'imaginary';
+type_qualifier: 'const' | 'signed' | 'unsigned' | 'complex' | 'imaginary' ...
 
-meta: 'sizeof' | 'countof' | 'nameof' | 'stringof';
+meta: 'sizeof' | 'countof' | 'nameof' | 'stringof' ...
 
 prefix:
 
@@ -175,9 +175,9 @@ prefix:
 |	'&'
 |	'*'
 |	'~'
-;
+...
 
-postfix: '++' | '--';
+postfix: '++' | '--' ...
 
 infix:
 
@@ -191,7 +191,7 @@ infix:
 |	arithmetic
 |	arithmetic '='
 |	'='
-;
+...
 
 arithmetic:
 
@@ -200,13 +200,11 @@ arithmetic:
 |	  '&' |  '^' | '|'
 |	 '<<' | '>>'
 |	'<<<' | '>>>'
-;
+...
 
 definable_operator:
 
 	'++' | '--' |   '+' |   '-' | '%'
 |	 '&' |  '*' |   '~' |   '/'
 |	'<<' | '>>' | '<<<' | '>>>'
-;
-
 ...
