@@ -33,25 +33,25 @@ start: ruledef*;
 
 ruledef:
 
-	RULE_NAME ':'? production ('|' production)* ('...' | ';');
+	RULE_NAME ':'? production ('...' | ';');
 
-set: pattern+ ('|' pattern+)* ('...' | ';');
+production: pattern ('|' pattern)*;
 
-production: pattern+;
+pattern: symbol+;
 
-pattern:
+symbol:
 
 	NAME
 |	RULE_NAME
 |	LITERAL
 |	WILDCARD
-|	sequence
+|	subpattern
 |	optional
 |	multiple
 |	any
 ;
 
-sequence: '(' ( pattern+ ('|' pattern+)* ) ')';
-optional: '<' ( pattern+ ('|' pattern+)* ) '>';
-multiple: '[' ( pattern+ ('|' pattern+)* ) ']';
-any:      '{' ( pattern+ ('|' pattern+)* ) '}';
+subpattern: '(' production ')';
+optional:   '<' production '>';
+multiple:   '[' production ']';
+any:        '{' production '}';

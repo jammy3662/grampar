@@ -4,7 +4,7 @@ mkdir -p gen
 cd gen
 
 ln -s ../src/grampar.g4 .
-antlr4 grampar.g4
+antlr4 grampar.g4 -visitor
 
 cd ..
 
@@ -12,6 +12,7 @@ mkdir -p bin
 cd bin
 
 GCC_FLAGS="\
+-I ../src/cext \
 -Wno-deprecated -Wno-attributes \
 -fno-diagnostics-show-caret \
 -fdiagnostics-urls=never \
@@ -19,13 +20,17 @@ GCC_FLAGS="\
 -g3 \
 "
 
+unbuffer \
 gcc -c ../gen/*.cpp \
 	-I /usr/include/antlr4-runtime \
-	$GCC_FLAGS
+	$GCC_FLAGS \
+	2>&1 | grep -v 'In file included' | grep -v 'from'
 
+unbuffer \
 gcc -c ../src/*.cc \
 	-I /usr/include/antlr4-runtime \
-	$GCC_FLAGS
+	$GCC_FLAGS \
+	2>&1 | grep -v 'In file included' | grep -v 'from'
 
 g++ --static *.o \
 	-lantlr4-runtime \

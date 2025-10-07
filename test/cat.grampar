@@ -23,9 +23,8 @@ statement:
 
 line:
 
-	<note>
-(
-	'alias' NAME '=' label <';'>
+	note line
+|	'alias' NAME '=' label <';'>
 |	'macro' NAME  {.} '#'
 |	'include' label <'as' NAME> <';'>
 |	<generics> {qualifier} module <instances <';'>>
@@ -34,7 +33,6 @@ line:
 |	expression <';'>
 |	stack_frame
 |	';'
-)
 ...
 
 note: 'note' {STR_CONST} ...
