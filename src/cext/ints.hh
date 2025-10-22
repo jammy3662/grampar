@@ -63,9 +63,9 @@ typedef uint64_t uint64;
 #define null 0
 
 #ifdef LONG_LONG_MAX
-	#define most long long
+	#define longest long long
 #else
-	#define most long
+	#define longest long
 #endif
 
 #endif

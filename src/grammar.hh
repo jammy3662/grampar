@@ -3,13 +3,12 @@
 
 #include <unordered_map>
 #include <string>
-#include <functional>
-#include <deque>
+#include <vector>
+
+#include "ints.hh"
+#include "token.hh"
 
 namespace Grampar {
-
-// TODO (figure out how to integrate the lexer/scanner)
-struct Token;
 
 struct Grammar
 {
@@ -17,27 +16,28 @@ struct Grammar
 	
 	// Productions are nothing more than a junction
 	// between alternative patterns or sequences
-	struct Production
+	struct Nonterminal
 	{
-		std::deque <Pattern>* options;
+		typedef std::vector <Pattern> Production;
+		
+		std::vector <Production>* options;
 	};
 	
 	struct Pattern
 	{
-		enum { TOKEN, SEQUENCE, PRODUCTION, RULE, WILDCARD } kind;
-		
-		typedef std::deque <Pattern>*
-		Sequence;
+		enum { TOKEN, WILDCARD, NONTERMINAL, RULE } kind;
 		
 		bool multiple;
 		bool optional;
 		char* name;
+		fast id;
+		
+		typedef Nonterminal Nonterminal;
 		
 		union
 		{
-			Token* token; // single token
-			Sequence sequence; // multiple subpatterns
-			Production production; // junction of many patterns
+			Token token; // single token
+			Nonterminal nonterminal;
 			char* rule_name; // production defined by name
 		};
 	};
@@ -47,7 +47,7 @@ struct Grammar
 	std::unordered_map <std::string, Pattern>*
 	rules;
 	
-	Pattern root;
+	std::vector <Pattern> definitions;
 };
 
 typedef Grammar::Pattern Pattern;

@@ -4,7 +4,7 @@ namespace Grampar {
 
 using namespace antlr4;
 
-Grammar Builder::MakeGrammar (tree::ParseTree* tree)
+Grammar Builder::ReadGrammar (tree::ParseTree* tree)
 {
 	Visitor visitor;
 	visitor.grammar = {};
@@ -17,8 +17,8 @@ antlrcpp::Any Builder::Visitor::visitStart (gramparParser::StartContext* context
 {
 	Pattern& root = grammar.root;
 	
-	root.kind = grammar.root.PRODUCTION;
-	root.production.options = new std::deque <Pattern>;
+	root.kind = Pattern::PRODUCTION;
+	root.nonterminal.options = new std::vector <Pattern::Nonterminal::Production>;
 	
 	root.multiple = false;
 	root.optional = false;

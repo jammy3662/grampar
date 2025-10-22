@@ -1,14 +1,16 @@
 #ifndef CONTAINER_DOT_H_HEADER_ONLY
+#define CONTAINER_DOT_H_HEADER_ONLY
 #ifndef CONTAINER_DOT_H_IMPL
 #define CONTAINER_DOT_H_IMPL
 
 #include "array.hh"
 
-#include <stdlib.h>
-#include <string.h>
+#include <cstdlib>
+#include <cstring>
 
 #define no !
 
+inline
 fast roundNearest (float f)
 {
 	return (fast) (f + 0.5);
@@ -39,7 +41,7 @@ fast Array<T>::expand ()
 	ptr = (T*) realloc (ptr, available * sizeof(T));
 	if (ptr == 0)
 	{
-		fprintf (stderr, "Out of memory\n");
+		//fprintf (stderr, "Out of memory\n");
 		return 0;
 	}
 	memset (oldptr, 0, (oldptr - ptr) * sizeof(T));
@@ -80,6 +82,16 @@ void Array<T>::clear ()
 	free (ptr);
 	
 	*this = {};
+}
+
+template <typename T>
+fast Array<T>::find (T element, bool (*Compare)(T,T))
+{
+	for (int i = 0; i < count; ++i)
+	{
+		if (Compare (element, ptr [i]) is true) return i;
+	}
+	return NOT_FOUND;
 }
 
 template <typename T>

@@ -15,7 +15,7 @@ class Builder
 public:
 	
 	static
-	Grammar MakeGrammar (antlr4::tree::ParseTree*);
+	Grammar ReadGrammar (antlr4::tree::ParseTree*);
 	
 private:
 	

@@ -9,10 +9,10 @@ struct opt
 	T value;
 	byte valid;
 	
-	T operator = (T Value)
-	{ valid = true; return (value = Value); }
+	opt () = default;
+	opt (T Value) { value = Value, valid = true; }
 	
-	bool operator ! ()
+	bool operator ! () const
 	{ return not valid; }
 	
 	operator T& () const

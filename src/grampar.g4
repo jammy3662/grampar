@@ -5,7 +5,9 @@ options
 	language = Cpp;
 }
 
-NAME: [A-Z][_A-Z0-9]*;
+NUMBER: [0-9]+ ;
+
+NAME: [A-Z][_A-Z0-9]* ;
 
 RULE_NAME: [a-z][-_a-z0-9]*;
 
@@ -29,17 +31,17 @@ COMMENT:
 )
 -> skip;
 
-start: ruledef*;
+start: rules*;
 
-ruledef:
+rules:
 
-	RULE_NAME ':'? production ('...' | ';');
+	RULE_NAME ':'? '|'? pipe ('...' | ';');
 
-production: pattern ('|' pattern)*;
+pipe: production ('|' production)*;
 
-pattern: symbol+;
+production: pattern+;
 
-symbol:
+pattern:
 
 	NAME
 |	RULE_NAME
@@ -51,7 +53,7 @@ symbol:
 |	any
 ;
 
-subpattern: '(' production ')';
-optional:   '<' production '>';
-multiple:   '[' production ']';
-any:        '{' production '}';
+subpattern: '(' pipe ')';
+optional:   '<' pipe '>';
+multiple:   '[' pipe ']';
+any:        '{' pipe '}';
