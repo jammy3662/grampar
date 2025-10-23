@@ -4,10 +4,10 @@
 #include <vector>
 #include <map>
 
+#include "grammar.hh"
+
 #include "array.hh"
 #include "ints.hh"
-
-#include "grammar.hh"
 
 namespace Grampar {
 

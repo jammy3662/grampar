@@ -30,7 +30,7 @@ void Parser::Parse (char* filepath, Getter get, Ungetter unget)
 	
 	if (no file)
 	{ 
-		fprintf (stderr, "Couldn't find '%s'\n");
+		fprintf (stderr, "Couldn't find '%s'\n", filepath);
 		return;
 	}
 	
@@ -184,8 +184,10 @@ Partree<Token> BuildPartree (Grammar grammar)
 	return expand (tree);
 }
 
-State* canon (State*&, State* next);
+void canon (Pattern&);
+
 State* dedup (State*&);
+
 Partree <Token> expand (State*);
 
 void canonicalize (Grammar& grammar)

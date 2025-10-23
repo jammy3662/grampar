@@ -42,7 +42,7 @@ struct Grammar
 	
 	// All named patterns count as rules
 	// They're identical to any other pattern
-	std::unordered_map <std::string, Pattern>*
+	std::unordered_map <std::string, Pattern>
 	rules;
 	
 	std::vector <Pattern> definitions;

@@ -1,69 +1,57 @@
 #!/bin/bash
 
-BUILD="$(realpath scripts)"
-
-mkdir -p $BUILD/lts
-
-mkdir -p gen
-cd gen
-
-ln -s ../src/grampar.g4 .
-
-if [[ grampar.g4 -nt $BUILD/lts/grampar.g4 ]]
-then
-	ANTLR="yes"
-	echo -n "" > $BUILD/lts/grampar.g4
-fi
-
-antlr4 grampar.g4 -visitor
-
-cd ..
-
-mkdir -p bin
-cd bin
+shopt -u nullglob
 
 GCC_FLAGS="\
--I ../src/cext \
+-I src/cext \
+-I /usr/include/antlr4-runtime
 -Wno-deprecated -Wno-attributes \
 -fno-diagnostics-show-caret \
 -fdiagnostics-urls=never \
 -fdiagnostics-path-format=inline-events \
 -g3 \
+-Werror \
 "
+
+mkdir -p gen
+mkdir -p bin
+
+[[ src/grampar.g4 -nt gen/grampar.tokens ]] && \
+	ANTLR="yes"
 
 if [[ $ANTLR == "yes" ]]
 then
-	unbuffer \
-	gcc -c ../gen/*.cpp \
-		-I /usr/include/antlr4-runtime \
-		$GCC_FLAGS \
-		2>&1 | grep -v 'In file included' | grep -v 'from'
+	antlr4 src/grampar.g4 -visitor -o gen
+	mv gen/src/* gen; rm -rf gen/src
 fi
 
-SRCS=""
-
-for src in ../src/*.cc
+for src in src/*.cc
 do
-	SRC=$(basename $src)
+	SRC=$(basename -s '.cc' $src)
 	
-	if [[ $src -nt $BUILD/lts/$SRC ]]
-	then
-		SRCS="$SRCS $src"
-		echo -n "" > $BUILD/lts/$SRC
-	fi
+	[[ $src -ot bin/$SRC.o ]] && continue
+	[[ src/$SRC.hh -ot bin/$SRC.o ]] && continue
+	
+	unbuffer \
+	gcc -c $src -o bin/$SRC.o $GCC_FLAGS \
+		2>&1 | grep -v 'In file included' | grep -v 'from'
 done
 
-[[ -z $SRCS ]] && exit
+if [[ $ANTLR == "yes" ]]
+then
+	for unit in gen/*.cpp
+	do
+		UNIT=$(basename -s '.cpp' $unit)
+		
+		unbuffer \
+		gcc -c $unit -o bin/$UNIT.o $GCC_FLAGS \
+			2>&1 | grep -v 'In file included' | grep -v 'from'
+	done
+fi
 
-unbuffer \
-gcc -c $SRCS \
-	-I /usr/include/antlr4-runtime \
-	$GCC_FLAGS \
-	2>&1 | grep -v 'In file included' | grep -v 'from'
-
-unbuffer \
-g++ --static *.o \
+g++ --static bin/*.o \
 	-lantlr4-runtime \
-	-o ../grampar
+	-o grampar
 
-cd ..
+[[ -f grampar ]] && \
+strip grampar
