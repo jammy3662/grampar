@@ -2,3 +2,4 @@
 
 rm -rf gen
 rm -rf bin
+rm -rf scripts/lts

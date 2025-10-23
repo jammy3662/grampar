@@ -1,9 +1,20 @@
 #!/bin/bash
 
+BUILD="$(realpath scripts)"
+
+mkdir -p $BUILD/lts
+
 mkdir -p gen
 cd gen
 
 ln -s ../src/grampar.g4 .
+
+if [[ grampar.g4 -nt $BUILD/lts/grampar.g4 ]]
+then
+	ANTLR="yes"
+	echo -n "" > $BUILD/lts/grampar.g4
+fi
+
 antlr4 grampar.g4 -visitor
 
 cd ..
@@ -20,18 +31,37 @@ GCC_FLAGS="\
 -g3 \
 "
 
+if [[ $ANTLR == "yes" ]]
+then
+	unbuffer \
+	gcc -c ../gen/*.cpp \
+		-I /usr/include/antlr4-runtime \
+		$GCC_FLAGS \
+		2>&1 | grep -v 'In file included' | grep -v 'from'
+fi
+
+SRCS=""
+
+for src in ../src/*.cc
+do
+	SRC=$(basename $src)
+	
+	if [[ $src -nt $BUILD/lts/$SRC ]]
+	then
+		SRCS="$SRCS $src"
+		echo -n "" > $BUILD/lts/$SRC
+	fi
+done
+
+[[ -z $SRCS ]] && exit
+
 unbuffer \
-gcc -c ../gen/*.cpp \
+gcc -c $SRCS \
 	-I /usr/include/antlr4-runtime \
 	$GCC_FLAGS \
 	2>&1 | grep -v 'In file included' | grep -v 'from'
 
 unbuffer \
-gcc -c ../src/*.cc \
-	-I /usr/include/antlr4-runtime \
-	$GCC_FLAGS \
-	2>&1 | grep -v 'In file included' | grep -v 'from'
-
 g++ --static *.o \
 	-lantlr4-runtime \
 	-o ../grampar

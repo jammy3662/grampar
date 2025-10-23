@@ -132,6 +132,15 @@ bool operator < (Pattern L, Pattern R)
 	return L.id < R.id;
 }
 
+using State = Gramtree::State;
+
+std::map <std::vector <State*>, State*>
+continuation_sets;
+
+void canonicalize (Grammar&);
+void deduplicate (Gramtree&);
+Partree <Token> expand (Gramtree&);
+
 Partree<Token> BuildPartree (Grammar grammar)
 {
 	// Traverse the grammar and build a prefix tree
@@ -142,23 +151,76 @@ Partree<Token> BuildPartree (Grammar grammar)
 	// of redundant subtrees.
 	//
 	
-	Gramtree abstract_tree;
+	Gramtree tree;
 	
+	// EBNF constructs (optionality, repitition,
+	// and both of them) decompose into regular
+	// patterns.
+	//
+	canonicalize (grammar);
+	
+	// Insert all productions into the prefix tree,
+	// which automatically deduplicates these prefixes.
+	//
 	for (int i = 0; i < grammar.definitions.size(); ++i)
 	{
 		auto rule = grammar.definitions [i];
 		
 		Handle handle = {rule.name, i+1};
 		
-		abstract_tree.insert (rule, handle);
+		tree.insert (rule, handle);
 	}
 	
-	// Prefixes are deduplicated by the prefix
-	// tree structure, now perform suffix
-	// deduplication by collapsing states with
-	// identical edges.
+	// Perform suffix deduplication by
+	// collapsing states with identical
+	// edges and callback.
 	//
-	abstract_tree.deduplicate ();
+	deduplicate (tree);
+	
+	// Flatten out nonterminals into token
+	// sequences, producing the finished
+	// automaton encoding all parse states.
+	//
+	return expand (tree);
+}
+
+State* canon (State*&, State* next);
+State* dedup (State*&);
+Partree <Token> expand (State*);
+
+void canonicalize (Grammar& grammar)
+{
+	
+}
+
+inline
+void deduplicate (Gramtree& tree)
+{ dedup (tree.start); }
+
+State* dedup (State*& state)
+{
+	// TODO:
+	// Recursively deduplicate
+	// all "child states", which are
+	// connected by the state's edges.
+	//
+	std::vector <State*> edges;
+	
+	edges.push_back
+	(dedup (state->default_edge));
+	
+	for (auto& edge: state->edges)
+	{
+		edges.push_back
+		(dedup (edge.second));
+	}
+	
+	sort (edges.begin(), edges.end());
+	
+	if (continuation_sets.count (edges) < 1)
+		continuation_sets [edges] = state;
+	
+	return state = continuation_sets [edges];
 }
 
 }

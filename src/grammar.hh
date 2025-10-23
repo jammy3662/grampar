@@ -32,8 +32,6 @@ struct Grammar
 		char* name;
 		fast id;
 		
-		typedef Nonterminal Nonterminal;
-		
 		union
 		{
 			Token token; // single token
